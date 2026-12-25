@@ -1,0 +1,18 @@
+{
+ "variant": "twostage",
+ "seed": 6,
+ "folds": "all",
+ "max_epochs": 150,
+ "thr_shift": 0.0,
+ "lam_scale": 1.0,
+ "lookback": 20,
+ "alpha": 0.7,
+ "tag": "",
+ "out": "/home/pramod/hunain/NSE_Portfolio_GNN_flcpu/outputs/revision/runs",
+ "alpha_used": 0.0,
+ "beta_used": 1.0,
+ "embargo": 0,
+ "regime_thr": true,
+ "regime_lam": true,
+ "device": "cpu"
+}

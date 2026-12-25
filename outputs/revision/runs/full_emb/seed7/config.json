@@ -1,0 +1,18 @@
+{
+ "variant": "full_emb",
+ "seed": 7,
+ "folds": "all",
+ "max_epochs": 150,
+ "thr_shift": 0.0,
+ "lam_scale": 1.0,
+ "lookback": 20,
+ "alpha": 0.7,
+ "tag": "",
+ "out": "/home/pramod/hunain/NSE_Portfolio_GNN_flcpu/outputs/revision/runs",
+ "alpha_used": 0.7,
+ "beta_used": 0.30000000000000004,
+ "embargo": 21,
+ "regime_thr": true,
+ "regime_lam": true,
+ "device": "cpu"
+}
