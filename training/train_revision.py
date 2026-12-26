@@ -57,6 +57,8 @@ p.add_argument("--lam_scale", type=float, default=1.0)
 p.add_argument("--lookback", type=int, default=20)
 p.add_argument("--alpha", type=float, default=0.7, help="weight on -IR; MSE weight = 1-alpha")
 p.add_argument("--tag", default="", help="suffix for sensitivity runs")
+p.add_argument("--hmm_label", default="return", choices=["return", "vol"],
+               help="how HMM states are named: by mean return (paper) or by volatility (highest vol = bear)")
 p.add_argument("--out", default=str(ROOT / "outputs" / "revision" / "runs"))
 args = p.parse_args()
 
@@ -121,6 +123,20 @@ sector_adj = build_sector_adj(tickers)
 # ── causal regimes, cached per fold (HMM seed fixed at 42), lagged one day ──
 CACHE = ROOT / "outputs" / "revision" / "regime_cache"; CACHE.mkdir(parents=True, exist_ok=True)
 def regimes_for(fold):
+    lab = regimes_return(fold)
+    if args.hmm_label == "return":
+        return lab
+    # same fitted HMM (seed 42, same training window); only the naming of its states changes
+    tr_s, tr_e = FOLDS[fold][:2]
+    m = (dates[1:] >= tr_s) & (dates[1:] <= tr_e)
+    hmm = HMMRegimeDetector(n_states=3, seed=42).fit(nifty_arr[m])
+    order = np.argsort(-hmm.model.means_[:, 1])               # feature 1 = 21-day volatility; highest first
+    vol_map = {int(order[i]): i for i in range(3)}            # 0=bear (high vol), 1=sideways, 2=bull (low vol)
+    perm = np.array([vol_map[raw] for raw, _ in sorted(hmm.state_map.items(), key=lambda kv: kv[1])])
+    print(f"{fold}: return-label -> vol-label {perm.tolist()}", flush=True)
+    return perm[lab].astype(np.int32)
+
+def regimes_return(fold):
     f = CACHE / f"{fold}.npy"
     if f.exists():
         return np.load(f)
